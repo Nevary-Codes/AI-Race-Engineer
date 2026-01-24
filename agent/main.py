@@ -1,13 +1,9 @@
 import fastf1
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain.agents import create_agent
-from dotenv import load_dotenv
-import os
 from agent.agent_tools import make_f1_tools
 import streamlit as st
 
-load_dotenv()
-API_KEY = os.getenv("GEMINI_KEY")
 
 SYSTEM_PROMPT = """
 You are a World Class Formula 1 Race Engineer.
