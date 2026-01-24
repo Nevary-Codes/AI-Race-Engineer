@@ -4,6 +4,7 @@ from langchain.agents import create_agent
 from dotenv import load_dotenv
 import os
 from agent.agent_tools import make_f1_tools
+import streamlit as st
 
 load_dotenv()
 API_KEY = os.getenv("GEMINI_KEY")
@@ -36,7 +37,7 @@ def get_agent():
     llm = ChatGoogleGenerativeAI(
         model="gemini-2.5-flash",
         temperature=0, # 0 is better for strict tool usage
-        api_key=API_KEY
+        api_key=st.secrets["GEMINI_KEY"]
     )
 
     # 2. Create Tools
