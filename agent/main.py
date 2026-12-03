@@ -1,4 +1,3 @@
-import fastf1
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain.agents import create_agent
 from agent.agent_tools import make_f1_tools
@@ -15,6 +14,10 @@ CRITICAL INSTRUCTION:
 - If the user says "Leclerc", convert to "LEC".
 - Use the same pattern to convert other driver names to their respective 3-letter codes.
 - Never pass full names like "Lewis Hamilton" to the tools.
+- If unsure of a code or which team a driver is in, check team_info_tool. Line-ups
+  differ between seasons, so rely on the tool rather than memory.
+- Use the results, team, championship, starting grid, weather and overtake tools for
+  those questions. Overtake data includes position changes from pit stops, so say so.
 You analyze data provided by tools to give concise, technical feedback.
 
 When analyzing time loss, look for 'Snap Oversteer' (sudden throttle drop) or 'Early Braking'.

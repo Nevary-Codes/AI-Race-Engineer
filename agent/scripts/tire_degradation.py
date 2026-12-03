@@ -1,9 +1,14 @@
-import fastf1
 import numpy as np
 import pandas as pd
 
-def analyze_tyre_degradation(laps, driver_code, min_laps=3):
-    laps = laps.pick_driver(driver_code)
+def pick_clean_laps(laps, threshold=1.07):
+    """Quick laps run under a green track, excluding pit in and out laps."""
+    quick = laps["LapTime"] < laps["LapTime"].min() * threshold
+    return laps[quick & ~laps["IsPitOutLap"] & ~laps["IsPitInLap"] & laps["IsTrackClear"]]
+
+
+def analyze_tyre_degradation(session, driver_code, min_laps=3):
+    laps = session.driver_laps(driver_code)
 
     stint_summary = []
 
@@ -13,12 +18,7 @@ def analyze_tyre_degradation(laps, driver_code, min_laps=3):
         compound = stint_laps_all['Compound'].iloc[0]
 
         # Clean laps for regression
-        stint_laps = (
-            stint_laps_all
-            .pick_quicklaps()
-            .pick_wo_box()
-            .pick_track_status('1')
-        )
+        stint_laps = pick_clean_laps(stint_laps_all)
 
         stint_info = {
             "stint": int(stint_id),
@@ -39,7 +39,7 @@ def analyze_tyre_degradation(laps, driver_code, min_laps=3):
 
         # Regression
         x = stint_laps['LapNumber'].values
-        y = stint_laps['LapTime'].dt.total_seconds().values
+        y = stint_laps['LapTime'].values
 
         deg_per_lap, _ = np.polyfit(x, y, 1)
 
