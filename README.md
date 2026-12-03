@@ -17,7 +17,7 @@ The system autonomously:
 
 1. Understands user intent
 2. Generates Python code
-3. Executes FastF1 telemetry analysis
+3. Executes OpenF1 telemetry analysis
 4. Returns accurate, race-engineer–style explanations
 
 ## 🚀 Key Features
@@ -28,7 +28,7 @@ Traditional RAG retrieves only text.
 **Agentic RAG** retrieves **data + performs computations** using tools.
 
 - **LLM (Gemini 2.5):** Interprets questions, decides tools
-- **Python Tools:** Wrap FastF1 functions
+- **Python Tools:** Analyze OpenF1 data
 - **Streamlit UI:** Chat interface for real-time analysis
 
 ### ⚙️ 2. Telemetry Comparison Tool
@@ -50,13 +50,22 @@ Pipeline:
 - Linear regression slope = degradation rate
 - Fuel correction (~0.035s/lap)
 
-### 🗂️ 4. Dynamic FastF1 Data Loading
+### 🗂️ 4. Dynamic OpenF1 Data Loading
 
 - Choose **Season → Grand Prix → Session**
-- FastF1 caching for fast reloads
+- Free [OpenF1](https://openf1.org) historical data (2023 onwards), no login needed
 - Shared session object via dependency injection
 
-### 💬 5. Context-Aware Conversations
+### 🏆 5. Results, Teams and Race Context
+
+- **Results** for races, sprints, qualifying and practice
+- **Teams and drivers**, with each team's result in the session
+- **Championship standings** before and after a race or sprint (beta data in OpenF1)
+- **Starting grid** and places gained
+- **Weather** and **overtakes** (overtakes include pit stop position changes)
+- **Team panel** in the sidebar, and sprint (`S`) and sprint qualifying (`SQ`) sessions
+
+### 💬 6. Context-Aware Conversations
 
 Understands references like:
 “Compare VER and HAM”
@@ -69,7 +78,7 @@ User → Streamlit UI → Gemini 2.5 → LangGraph Agent → Python Tools → Te
 
 ## 🎯 Solved Challenges
 
-- **No hallucinations**: numerical data always comes from FastF1
+- **No hallucinations**: numerical data always comes from OpenF1
 - **Latency optimized**: load once → reuse tools
 - **Driver name mapping**: “Max” → VER, “Checo” → PER
 
@@ -83,7 +92,7 @@ User → Streamlit UI → Gemini 2.5 → LangGraph Agent → Python Tools → Te
 
 ```
 pip install -r requirements.txt
-streamlit run app.py
+streamlit run main.py
 ```
 
 ## 🧪 Example Queries

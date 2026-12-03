@@ -2,9 +2,12 @@ import pandas as pd
 import numpy as np
 
 
-def telemetry_delta_per_lap(lap1, lap2, channel):
-    tel1 = lap1.get_telemetry()[["Distance", channel]]
-    tel2 = lap2.get_telemetry()[["Distance", channel]]
+def telemetry_delta_per_lap(tel1, tel2, channel):
+    tel1 = tel1[["Distance", channel]].dropna()
+    tel2 = tel2[["Distance", channel]].dropna()
+
+    if tel1.empty or tel2.empty:
+        return np.nan
 
     aligned = pd.merge_asof(
         tel1.sort_values("Distance"),
@@ -14,24 +17,17 @@ def telemetry_delta_per_lap(lap1, lap2, channel):
         direction="nearest"
     ).dropna()
 
-    if channel == "Brake":
-        # Convert bool → int (True=1, False=0)
-        aligned["Brake_df1"] = aligned["Brake_df1"].astype(int)
-        aligned["Brake_df2"] = aligned["Brake_df2"].astype(int)
-
     return (aligned[f"{channel}_df1"] - aligned[f"{channel}_df2"]).mean()
 
 
-def calculate_delta(driver1, driver2, laps):
-    laps1 = laps.pick_driver(driver1)
-    laps2 = laps.pick_driver(driver2)
+def calculate_delta(driver1, driver2, session):
+    laps1 = session.driver_laps(driver1)
+    laps2 = session.driver_laps(driver2)
 
     merged = laps1.merge(laps2, on="LapNumber", suffixes=("_df1", "_df2"))
 
     # Lap time delta (seconds)
-    merged["time_delta"] = (
-        merged["LapTime_df1"] - merged["LapTime_df2"]
-    ).dt.total_seconds()
+    merged["time_delta"] = merged["LapTime_df1"] - merged["LapTime_df2"]
 
     throttle_deltas = []
     brake_deltas = []
@@ -40,12 +36,15 @@ def calculate_delta(driver1, driver2, laps):
         lap1 = laps1[laps1["LapNumber"] == row["LapNumber"]].iloc[0]
         lap2 = laps2[laps2["LapNumber"] == row["LapNumber"]].iloc[0]
 
+        tel1 = session.lap_telemetry(driver1, lap1)
+        tel2 = session.lap_telemetry(driver2, lap2)
+
         throttle_deltas.append(
-            telemetry_delta_per_lap(lap1, lap2, "Throttle")
+            telemetry_delta_per_lap(tel1, tel2, "Throttle")
         )
 
         brake_deltas.append(
-            telemetry_delta_per_lap(lap1, lap2, "Brake")
+            telemetry_delta_per_lap(tel1, tel2, "Brake")
         )
 
     merged["throttle_delta"] = throttle_deltas
